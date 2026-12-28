@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  esc, pad, pct, cleanTitle, todayKey, XP, RANKS, rankFor, totalXP,
+  esc, pad, pct, cleanTitle, todayKey, searchMatcher, XP, RANKS, rankFor, totalXP,
   SIM_START, gradeFor, simScore, applyImpact, fmtClock, phaseAt
 } from '../../src/lib/core.js';
 import { decompPhases } from '../../src/data/labs.js';
@@ -23,6 +23,20 @@ describe('esc', () => {
   });
   test('leaves safe text unchanged', () => {
     assert.equal(esc('Forward Deployed Engineer — week 3'), 'Forward Deployed Engineer — week 3');
+  });
+});
+
+describe('searchMatcher', () => {
+  test('requires every word in any order, ignoring case and extra whitespace', () => {
+    const matches = searchMatcher('  SPARK\t skew  ');
+    assert.ok(matches('Diagnosing a skewed Spark join'));
+    assert.ok(!matches('Diagnosing a Spark join'));
+    assert.ok(!matches('Diagnosing a skewed join'));
+  });
+
+  test('blank queries match everything', () => {
+    assert.ok(searchMatcher('')('Python book'));
+    assert.ok(searchMatcher('   ')(''));
   });
 });
 
