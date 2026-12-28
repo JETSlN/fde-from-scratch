@@ -8,7 +8,7 @@ import { orientationLessons } from './data/foundations.js';
 import { resources, resourceTopics } from './data/resources.js';
 import { fieldGuides, GUIDES_BASE } from './data/guides.js';
 import { portfolioProjects, decompPhases, decompRubric, decompPrompts, storyPrompts, starFields } from './data/labs.js';
-import { esc, pad, pct, cleanTitle, todayKey, XP, rankFor, totalXP as totalXPFor, SIM_START, gradeFor, simScore, applyImpact, fmtClock, phaseAt as phaseAtFor } from './lib/core.js';
+import { esc, pad, pct, cleanTitle, todayKey, searchMatcher, XP, rankFor, totalXP as totalXPFor, SIM_START, gradeFor, simScore, applyImpact, fmtClock, phaseAt as phaseAtFor } from './lib/core.js';
 import { practiceFor, topicsFor, learnFor as learnForProgress, projectFor as projectForProgress, projectDone as projectDoneFor, topicById, resById } from './lib/journey.js';
 import { LESSON_DIAGRAMS, renderDeploymentPipelineSvg, renderJourneyTransitSvg, renderSimulatorArchitectureSvg, renderCaseArchitectureSvg, renderPlaybookPipelineSvg } from './lib/diagrams.js';
 
@@ -1273,14 +1273,14 @@ function viewQuestions(_, params, fromNavigation) {
 }
 
 function filteredQuestions() {
-  const term = state.qSearch.trim().toLowerCase();
+  const matches = searchMatcher(state.qSearch);
   return questionBank
     .filter((q) =>
       (state.qCat === 'All' || q.category === state.qCat) &&
-      (!term || `${q.title} ${q.prompt} ${q.company} ${q.category} ${q.modelAnswer || ''} ${q.redFlags || ''} ${q.followUp || ''}`.toLowerCase().includes(term)))
+      matches(`${q.title} ${q.prompt} ${q.company} ${q.category} ${q.modelAnswer || ''} ${q.redFlags || ''} ${q.followUp || ''}`))
     .sort((a, b) => {
-      const aMatch = `${a.title} ${a.prompt}`.toLowerCase().includes(term);
-      const bMatch = `${b.title} ${b.prompt}`.toLowerCase().includes(term);
+      const aMatch = matches(`${a.title} ${a.prompt}`);
+      const bMatch = matches(`${b.title} ${b.prompt}`);
       return Number(bMatch) - Number(aMatch);
     });
 }
@@ -1292,7 +1292,7 @@ function updateQuestionResults() {
 }
 
 function questionListHtml(list = filteredQuestions()) {
-  const term = state.qSearch.trim().toLowerCase();
+  const matches = searchMatcher(state.qSearch);
   if (!list.length) return `<div class="empty card">${icon('search', 'icon-lg')}<p class="mt-8">No questions match. Try a broader term or the All filter.</p></div>`;
 
   return list.map((q) => `
@@ -1301,7 +1301,7 @@ function questionListHtml(list = filteredQuestions()) {
         <div>
           <div class="chip-row"><span class="chip chip-blue">${esc(q.category)}</span><span class="chip chip-mono">${esc(q.company)}</span><span class="chip chip-mono">${esc(q.level)}</span>${state.practiced[q.id] ? '<span class="chip chip-accent">Practiced</span>' : ''}</div>
           <h3>${esc(q.title)}</h3>
-          ${term && `${q.modelAnswer || ''}`.toLowerCase().includes(term) && !`${q.title} ${q.prompt}`.toLowerCase().includes(term)
+          ${matches(q.modelAnswer || '') && !matches(`${q.title} ${q.prompt}`)
           ? '<small class="dim">Found in the answer</small>'
           : ''}
         </div>
@@ -1309,7 +1309,7 @@ function questionListHtml(list = filteredQuestions()) {
       </summary>
       <div class="q-body">
         <div class="q-prompt">${esc(q.prompt)}</div>
-        <div class="q-section"><h4 style="color:var(--accent)">Model answer</h4><div class="q-answer">${q.modelAnswer.split('\n').filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join('')}</div></div>
+        <div class="q-section"><h4 style="color:var(--accent)">Model answer</h4><div class="q-answer">${(q.modelAnswer || '').split('\n').filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join('')}</div></div>
         <div class="q-section"><h4 style="color:var(--red)">Red flags</h4><p style="font-size:15px">${esc(q.redFlags)}</p></div>
         <div class="q-section"><h4 style="color:var(--amber)">Follow-up probe</h4><p style="font-size:15px">${esc(q.followUp)}</p></div>
         <div class="q-foot"><span class="dim mono" style="font-size:12px">+${XP.practiced} XP when practiced</span>
@@ -1440,12 +1440,12 @@ function fieldGuidesHtml() {
 }
 
 function filteredResources() {
-  const term = state.libSearch.trim().toLowerCase();
+  const matches = searchMatcher(state.libSearch);
   return resources.filter((r) =>
     (state.libTopic === 'all' || r.topic === state.libTopic) &&
     (state.libLevel === 'all' || r.level === state.libLevel) &&
     (!state.libFree || r.free) &&
-    (!term || `${r.title} ${r.why} ${topicById[r.topic].name} ${r.type}`.toLowerCase().includes(term)));
+    matches(`${r.title} ${r.why} ${topicById[r.topic].name} ${r.type}`));
 }
 
 function updateLibraryResults() {
