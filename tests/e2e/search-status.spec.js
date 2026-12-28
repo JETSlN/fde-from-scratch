@@ -70,3 +70,29 @@ for (const scheme of ['light', 'dark']) {
     }
   });
 }
+
+test('question search matches words in any order and prioritizes the title and prompt', async ({ page }) => {
+  await page.goto('#/labs/questions');
+  const search = page.getByRole('searchbox', { name: 'Search questions' });
+  const cards = page.locator('#qList .q-card');
+  await search.fill('spark skew');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Diagnosing a skewed Spark join');
+  await search.fill('kubernetes memory');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Container keeps restarting with OOMKilled');
+  await search.fill('data pipeline');
+  await expect(cards.first()).not.toContainText('Found in the answer');
+  await expect(cards.last()).toContainText('Found in the answer');
+});
+
+test('library search matches words across the resource title and type', async ({ page }) => {
+  await page.goto('#/library');
+  const search = page.getByRole('searchbox', { name: 'Search the library' });
+  const cards = page.locator('#libList .lib-card');
+  await search.fill('python book');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Automate the Boring Stuff with Python');
+  await search.fill('system design book');
+  await expect(cards).toHaveCount(2);
+});
