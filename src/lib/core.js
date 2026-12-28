@@ -7,6 +7,14 @@ export const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 export const cleanTitle = (t) => t.replace(/^Pillar\s*\d+\s*:\s*/i, '');
 export const todayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
+export function searchMatcher(query) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return (value) => {
+    const text = value.toLowerCase();
+    return words.every((word) => text.includes(word));
+  };
+}
+
 /* ---------- XP + ranks ---------- */
 export const XP = { task: 50, lesson: 25, practiced: 15, studied: 40, sim: 100, diagnostic: 100, criterion: 30, drill: 75, story: 40, resource: 10, check: 10 };
 
